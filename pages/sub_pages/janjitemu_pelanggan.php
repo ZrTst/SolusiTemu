@@ -13,7 +13,7 @@ if (
     exit;
 }
 
-$allServices = db_getAllServices($pdo);
+$allServices = db_getAllServices($pdo, 'u');
 // Sub-category status e.g. HW.XXX.BROKEN
 $hardwareList = $allServices['hardware'] ?? [];
 $softwareList = $allServices['software'] ?? [];
@@ -24,7 +24,7 @@ $softwareList = $allServices['software'] ?? [];
 <div class="appointment-container">
     <!-- Header area -->
     <div class="banner-container">
-        <h1 class="font-barlowcondensed" style="margin: 0px;">Borang JanjiTemu</h1>
+        <h1 class="font-barlowcondensed" style="margin: 0px;">Borang Tambah JanjiTemu</h1>
         <svg class="icons">
             <use href="../public/icons.svg#tool-icon"></use>
         </svg>
@@ -37,7 +37,6 @@ $softwareList = $allServices['software'] ?? [];
         <a href="dashboard.php?page=sejarah_janjitemu" class="font-barlowcondensed" style="margin: 0px;">Sejarah
             JanjiTemu</a>
     </div>
-    <!-- SERVER will get status, idService, brandName, modalName, date, time by POST method -->
     <form class="appointment-form" id="appointment-container" method="POST" action="api/temp_save_appointment.php">
         <input type="hidden" name="status" value="making-appointment">
         <input type="hidden" name="idService" value="">
@@ -49,7 +48,8 @@ $softwareList = $allServices['software'] ?? [];
         <label class="label" style="color: #8a92a6; ">Masalah</label>
         <!-- Search problem area -->
         <div class="search-container">
-            <input class="search-bar" type="search" placeholder="cth: Komputer saya sering crash...">
+            <input class="search-bar" id="service-search" type="search"
+                placeholder="cth: Komputer saya sering crash...">
             <svg class="icons">
                 <use href="../public/icons.svg#search-icon"></use>
             </svg>
@@ -107,12 +107,20 @@ $softwareList = $allServices['software'] ?? [];
                     </div>
                 <?php endforeach; ?>
             </div>
+            <!-- No matched result container -->
+            <div class="notice" id="service-notice" style="display: none;">
+                <svg class="icons-notice" style="width: 64px; height: 64px; fill: var(--text);">
+                    <use href="../public/icons.svg#alert-icon"></use>
+                </svg>
+                <h2>Tiada perkhidmatan yang dicari</h2>
+                <p>Sila cuba kata kunci lain :)</p>
+            </div>
         </div>
         <!-- Divice brand -->
         <label class="label" style="color: #8a92a6; ">Jenama</label>
         <!-- Search brand & model area -->
         <div class="search-container">
-            <input class="search-bar" type="search" placeholder="cth: HP OMEN 16 Gaming">
+            <input class="search-bar" id="device-search" type="search" placeholder="cth: HP OMEN 16 Gaming">
             <svg class="icons">
                 <use href="../public/icons.svg#search-icon"></use>
             </svg>
@@ -126,37 +134,40 @@ $softwareList = $allServices['software'] ?? [];
         <div class="modals-container">
             <span class="label">----- Tiada jenama yang terpilih -----</span>
         </div>
+        <!-- No matched result container -->
+        <div class="notice" id="device-notice" style="display: none;">
+            <svg class="icons-notice" style="width: 64px; height: 64px; fill: var(--text);">
+                <use href="../public/icons.svg#alert-icon"></use>
+            </svg>
+            <h2>Tiada jenama dan modal yang dicari</h2>
+            <p>Sila cuba kata kunci lain :)</p>
+        </div>
         <!-- Date and time -->
         <label class="label" style="color: #8a92a6; ">Tarikh dan Masa</label>
         <!-- Calendar -->
-        <div class="calendar">
-            <!-- Year, month and icons -->
-            <div class="year-month">
-                <svg class="icons chevron" id="prev-btn">
-                    <use href="../public/icons.svg#chevron-left-icon"></use>
-                </svg>
-                <div id="year-month-label" class="label"></div>
-                <svg class="icons chevron" id="next-btn">
-                    <use href="../public/icons.svg#chevron-right-icon"></use>
-                </svg>
-            </div>
-            <!-- Day name label -->
-            <div class="days-label">
-                <div class="label">Ahad</div>
-                <div class="label">Isnin</div>
-                <div class="label">Selasa</div>
-                <div class="label">Rabu</div>
-                <div class="label">Khamis</div>
-                <div class="label">Jumaat</div>
-                <div class="label">Sabtu</div>
-            </div>
-            <!-- Date -->
-            <div class="date-container">
+        <div class="datetime-wrapper">
+            <div class="time-container"></div>
 
-            </div>
-            <!-- Time -->
-            <div class="time-container">
-
+            <div class="calendar">
+                <div class="year-month">
+                    <svg class="icons chevron" id="prev-btn">
+                        <use href="../public/icons.svg#chevron-left-icon"></use>
+                    </svg>
+                    <div id="year-month-label" class="label"></div>
+                    <svg class="icons chevron" id="next-btn">
+                        <use href="../public/icons.svg#chevron-right-icon"></use>
+                    </svg>
+                </div>
+                <div class="days-label">
+                    <div class="label">Ahad</div>
+                    <div class="label">Isnin</div>
+                    <div class="label">Selasa</div>
+                    <div class="label">Rabu</div>
+                    <div class="label">Khamis</div>
+                    <div class="label">Jumaat</div>
+                    <div class="label">Sabtu</div>
+                </div>
+                <div class="date-container"></div>
             </div>
         </div>
         <button type="button" class="reset-btn label">Reset</button>
@@ -444,19 +455,18 @@ $softwareList = $allServices['software'] ?? [];
     const selectedDate = document.querySelector('input[name="date"]');
 
     function selectDate(element) {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
         const targetDate = element.dataset.date;
         if (selectedDate.value === targetDate) {
             selectedDate.value = '';
-            element.style.color = '';
-            element.style.border = "none";
+            element.classList.remove('active');
         } else {
             document.querySelectorAll('.date-container .days').forEach(btn => {
-                btn.style.color = '';
-                btn.style.border = "none";
+                btn.classList.remove('active');
             });
-
             selectedDate.value = targetDate;
-            element.style.border = "2px solid #d9a441";
+            element.classList.add('active');
         }
         if (selectedTime) selectedTime.value = '';
         renderTime();
@@ -499,21 +509,14 @@ $softwareList = $allServices['software'] ?? [];
         const targetTime = element.dataset.time;
         if (selectedTime.value === targetTime) {
             selectedTime.value = '';
-            element.style.color = '';
-            element.style.transform = "scale(1)";
-            element.style.boxShadow = "none";
+            element.classList.remove('active');
         } else {
             timeContainer.querySelectorAll('button').forEach(btn => {
-                btn.style.color = '';
-                btn.style.transform = "scale(1)";
-                btn.style.boxShadow = "none";
+                btn.classList.remove('active');
             });
             selectedTime.value = targetTime;
-            element.style.color = '#f0c369';
-            element.style.transform = "scale(0.95)";
-            element.style.boxShadow = "inset 4px 4px 10px rgba(0,0,0,0.3)";
+            element.classList.add('active');
         }
-        renderTime();
         checkFormValidity();
     }
 
@@ -583,6 +586,106 @@ $softwareList = $allServices['software'] ?? [];
             }
         }
     }
+
+    const serviceSearchBar = document.getElementById('service-search');
+    const serviceNotice = document.getElementById('service-notice');
+    if (serviceSearchBar) {
+        serviceSearchBar.addEventListener('input', function () {
+            const keyword = this.value.trim().toLowerCase();
+            let hasAnyMatch = false;
+
+            document.querySelectorAll('.hardware-services, .software-services').forEach(section => {
+                const mainCatName = section.querySelector(':scope > .label').textContent.trim().toLowerCase();
+                const isMainMatch = keyword !== '' && mainCatName.includes(keyword);
+                let hasVisibleSubCat = false;
+
+                section.querySelectorAll('.subCat').forEach(subCatDiv => {
+                    const labelEl = subCatDiv.querySelector('.label');
+                    const chevronEl = labelEl ? labelEl.querySelector('.chevron') : null;
+                    const subCatName = labelEl ? labelEl.textContent.trim().toLowerCase() : '';
+                    const isSubCatMatch = keyword !== '' && subCatName.includes(keyword);
+                    const activitiesDiv = subCatDiv.nextElementSibling;
+                    let hasVisibleBtn = false;
+
+                    if (activitiesDiv && activitiesDiv.classList.contains('activities-container')) {
+                        activitiesDiv.querySelectorAll('.activities-btn').forEach(btn => {
+                            const btnText = btn.textContent.trim().toLowerCase();
+                            if (keyword === '' || isMainMatch || isSubCatMatch || btnText.includes(keyword)) {
+                                btn.style.display = '';
+                                hasVisibleBtn = true;
+                            } else {
+                                btn.style.display = 'none';
+                            }
+                        });
+
+                        if (keyword === '') {
+                            subCatDiv.style.display = '';
+                            activitiesDiv.style.display = 'none';
+                            if (chevronEl) chevronEl.style.transform = 'rotate(0deg)';
+                            if (labelEl) labelEl.style.color = '';
+                        } else if (hasVisibleBtn) {
+                            subCatDiv.style.display = '';
+                            activitiesDiv.style.display = 'flex';
+                            if (chevronEl) chevronEl.style.transform = 'rotate(90deg)';
+                            if (labelEl) labelEl.style.color = '#f0c369';
+                            hasVisibleSubCat = true;
+                        } else {
+                            subCatDiv.style.display = 'none';
+                            activitiesDiv.style.display = 'none';
+                        }
+                    }
+                });
+
+                section.style.display = (keyword === '' || hasVisibleSubCat) ? '' : 'none';
+                if (keyword === '' || hasVisibleSubCat) {
+                    hasAnyMatch = true;
+                }
+            });
+            if (serviceNotice) {
+                serviceNotice.style.display = (keyword !== '' && !hasAnyMatch) ? 'flex' : 'none';
+            }
+        });
+    }
+
+    const deviceSearchBar = document.getElementById('device-search');
+    const deviceNotice = document.getElementById('device-notice');
+    const modalsContainer = document.querySelector('.modals-container');
+    if (deviceSearchBar) {
+        deviceSearchBar.addEventListener('input', function () {
+            const keyword = this.value.trim().toLowerCase();
+            let match = false;
+            if (!allBrandsModalsData) return;
+
+            document.querySelectorAll('.brands-container .brand').forEach(brandBtn => {
+                const brandName = brandBtn.dataset.brand;
+                const modals = allBrandsModalsData[brandName] || [];
+                const isBrandMatch = brandName.toLowerCase().includes(keyword);
+                const isModalMatch = modals.some(modal => modal.toLowerCase().includes(keyword));
+
+                if (keyword === '' || isBrandMatch || isModalMatch) {
+                    brandBtn.style.display = '';
+                    match = true;
+                } else {
+                    brandBtn.style.display = 'none';
+                }
+            });
+
+            document.querySelectorAll('.modals-container .modal').forEach(modalBtn => {
+                const modalName = modalBtn.dataset.modal.toLowerCase();
+                if (keyword === '' || modalName.includes(keyword)) {
+                    modalBtn.style.display = 'flex';
+                } else {
+                    modalBtn.style.display = 'none';
+                }
+            });
+
+            if (deviceNotice) {
+                modalsContainer.style.display = (keyword !== '' && !match) ? 'none' : '';
+                deviceNotice.style.display = (keyword !== '' && !match) ? 'flex' : 'none';
+            }
+        });
+    }
+
 
     // Call the getData() function after all html rendering successful
     document.addEventListener("DOMContentLoaded", getData, { once: true });

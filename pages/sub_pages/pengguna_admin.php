@@ -117,7 +117,7 @@ $all_user_list = array_merge($customer_list, $staff_list);
                     </div>
                 <?php endforeach; ?>
                 <!-- Add new user container -->
-                <div class=" data-label" onclick="addUser(this)" style="display: none;" id="add-technician">
+                <div class="data-label" onclick="addUser(this)" style="display: none;" id="add-technician">
                     <span>Tambah staff ( juruteknik / admin ) baharu</span>
                     <svg class="icons" style="width: 16px; height: 16px;">
                         <use href="../public/icons.svg#plus-icon"></use>

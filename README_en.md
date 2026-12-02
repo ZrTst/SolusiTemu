@@ -73,7 +73,7 @@ Every time a user submits form data, the data flow is processed through 3 phases
 ### ❗ Phase 4: Vulnerability Testing and Error Recovery
 - [x] User-level Horizontal and Vertical privilege escalation test in order to comply with Role-based Access Control(RBAC).
 - [ ] Cyber error testing and code vulnerability analysis (Vulnerability testing: SQL Injection, XSS).
-- [ ] Runtime error handling and database logic recovery to ensure a bug-free system.
+- [x] Runtime error handling and database logic recovery to ensure a bug-free system.
 
 ---
 

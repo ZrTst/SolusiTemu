@@ -71,9 +71,9 @@ Setiap kali pengguna menghantar data borang (Form Submission), aliran data dipro
 - [x] Membezakan peranan dan hak 'superadmin' dan 'admin biasa' dengan teliti. 
 
 ### ❗ Fasa 4: Pengujian kerentanan dan pemulihan ralat
-- [ ] Ujian peningkatan keistimewaan mendatar dan menegak pada peringkat pengguna bagi mematuhi Kawalan Akses Berasaskan Peranan (RBAC).
+- [x] Ujian peningkatan keistimewaan mendatar dan menegak pada peringkat pengguna bagi mematuhi Kawalan Akses Berasaskan Peranan (RBAC).
 - [ ] Pengujian ralat siber dan analisis kerentanan kod (Vulnerability testing: Suntikan SQL , XSS).
-- [ ] Pengendalian ralat runtime dan pemulihan logik pangkalan data bagi memastikan sistem bebas ralat.
+- [x] Pengendalian ralat runtime dan pemulihan logik pangkalan data bagi memastikan sistem bebas ralat.
 
 ---
 

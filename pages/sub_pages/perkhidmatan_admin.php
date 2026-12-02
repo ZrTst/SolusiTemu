@@ -13,7 +13,7 @@ if (
     exit;
 }
 
-$allServices = db_getAllServices($pdo);
+$allServices = db_getAllServices($pdo, 'a');
 // Sub-category status e.g. HW.XXX.BROKEN
 $hardwareList = $allServices['hardware'] ?? [];
 $softwareList = $allServices['software'] ?? [];
@@ -34,6 +34,7 @@ $softwareList = $allServices['software'] ?? [];
             <use href="../public/icons.svg#search-icon"></use>
         </svg>
     </div>
+    <input type="hidden" name="service-id" value="">
     <!-- Hardware Services -->
     <div class="hardware-services">
         <label class="label">Hardware</label>
@@ -49,11 +50,23 @@ $softwareList = $allServices['software'] ?? [];
                 </div>
                 <!-- Choices -->
                 <div class="activities-container">
-                    <?php foreach ($servicesList as $item): ?>
-                        <button type="button" class="activities-btn font-barlowcondensed"
+                    <?php foreach ($servicesList as $item):
+                        $isDeleted = false;
+                        if (substr($item['serviceActivity'], 0, 3) === '[X]') {
+                            $item['serviceActivity'] = substr($item['serviceActivity'], 3);
+                            $isDeleted = true;
+                        } ?>
+                        <button type="button" class="activities-btn font-barlowcondensed <?= $isDeleted ? 'deleted' : '' ?>"
                             data-id="<?= htmlspecialchars($item['idService']) ?>"
+                            onclick="<?= $isDeleted ? 'selectDeletedService(this)' : 'selectService(this)' ?>"
                             title="<?= strtolower(htmlspecialchars($item['serviceActivity'])) ?>">
-                            <?= strtolower(htmlspecialchars($item['serviceActivity'])) ?>
+                            <span class="btn-text"><?= strtolower(htmlspecialchars($item['serviceActivity'])) ?></span>
+                            <svg class="icons delete-icon" style="display: none;">
+                                <use href="../public/icons.svg#trash-icon"></use>
+                            </svg>
+                            <svg class="icons delete-icon restore-icon" style="display: none;">
+                                <use href="../public/icons.svg#restore-icon"></use>
+                            </svg>
                         </button>
                     <?php endforeach; ?>
                     <!-- Inline input box container -->
@@ -100,18 +113,30 @@ $softwareList = $allServices['software'] ?? [];
                 </div>
                 <!-- Choices -->
                 <div class="activities-container">
-                    <?php foreach ($servicesList as $item): ?>
-                        <button type="button" class="activities-btn font-barlowcondensed"
+                    <?php foreach ($servicesList as $item):
+                        $isDeleted = false;
+                        if (substr($item['serviceActivity'], 0, 3) === '[X]') {
+                            $item['serviceActivity'] = substr($item['serviceActivity'], 3);
+                            $isDeleted = true;
+                        } ?>
+                        <button type="button" class="activities-btn font-barlowcondensed <?= $isDeleted ? 'deleted' : '' ?>"
                             data-id="<?= htmlspecialchars($item['idService']) ?>"
-                            title="<?= strtolower(htmlspecialchars($item['serviceActivity'])) ?>">
-                            <?= strtolower(htmlspecialchars($item['serviceActivity'])) ?>
+                            onclick="<?= $isDeleted ? 'selectDeletedService(this)' : 'selectService(this)' ?>"
+                            title=" <?= strtolower(htmlspecialchars($item['serviceActivity'])) ?>">
+                            <span class="btn-text"><?= strtolower(htmlspecialchars($item['serviceActivity'])) ?></span>
+                            <svg class="icons delete-icon" style="display: none;">
+                                <use href="../public/icons.svg#trash-icon"></use>
+                            </svg>
+                            <svg class="icons delete-icon restore-icon" style="display: none;">
+                                <use href="../public/icons.svg#restore-icon"></use>
+                            </svg>
                         </button>
                     <?php endforeach; ?>
                     <!-- Inline input box container -->
                     <div class="inline-add-wrapper" data-main-cat="Software" data-sub-cat="
                         <?= htmlspecialchars($subCat) ?>">
-
-                        <button type="button" class="activities-btn font-barlowcondensed" onclick="openInlineAdd(this)">
+                        <button type="button" class="activities-btn font-barlowcondensed add-trigger-btn"
+                            onclick="openInlineAdd(this)">
                             <svg class="icons" style="width: 16px; height: 16px;">
                                 <use href="../public/icons.svg#plus-icon"></use>
                             </svg>
@@ -173,6 +198,113 @@ $softwareList = $allServices['software'] ?? [];
     </div>
 </div>
 <script>
+    const serviceIdInput = document.querySelector('input[name="service-id"]');
+    // Reset button
+    function resetAllServiceButtons() {
+        document.querySelectorAll('.activities-btn:not(.add-trigger-btn)').forEach(btn => {
+            btn.classList.remove('active', 'delete');
+            const deleteIcon = btn.querySelectorAll('.delete-icon').forEach(icon => {
+                icon.style.display = 'none';
+            });;
+            if (btn.classList.contains('deleted')) {
+                btn.onclick = () => selectDeletedService(btn);
+            } else {
+                btn.onclick = () => selectService(btn);
+            }
+        });
+    }
+
+    // Select Service
+    function selectService(element) {
+        resetAllServiceButtons();
+        serviceIdInput.value = element.dataset.id;
+        element.classList.add('active');
+        element.onclick = () => serviceAction(element);
+    }
+
+    // Restore Service
+    function selectDeletedService(element) {
+        resetAllServiceButtons();
+        serviceIdInput.value = element.dataset.id;
+        element.classList.add('active');
+        element.onclick = () => serviceAction(element);
+    }
+
+    // Delete Service
+    function serviceAction(element) {
+        element.classList.add('delete');
+        const deleteIcon = element.querySelector('.delete-icon');
+        const restoreIcon = element.querySelector('.restore-icon');
+        if (element.classList.contains('deleted')) {
+            const restoreIcon = element.querySelector('.restore-icon');
+            if (restoreIcon) restoreIcon.style.display = 'block';
+        } else {
+            const deleteIcon = element.querySelector('.delete-icon');
+            if (deleteIcon) deleteIcon.style.display = 'block';
+        }
+        element.onclick = () => confirmAction(element);
+    }
+    // Confirm delete
+    async function confirmAction(element) {
+        const serviceId = element.dataset.id;
+        const isDeleted = element.classList.contains('deleted');
+        element.disabled = true;
+        element.style.cursor = 'not-allowed';
+        const action = isDeleted ? 'memulih' : 'memadam';
+        const res = isDeleted ? 'akan dipaparkan semula kepada pelanggan dan juruteknik.' : 'akan disembunyikan daripada pelanggan dan juruteknik (boleh dipulihkan semula).';
+        const isAuthenticated = await window.authentication(`Adakah anda ingin ${action} perkhidmatan ini? Perkhidmatan ini ${res}`);
+
+        if (!isAuthenticated) {
+            element.disabled = false;
+            element.style.cursor = '';
+            return;
+        }
+        try {
+            const formData = new FormData();
+            formData.append('status', isDeleted ? 'restoring-service' : 'deleting-service');
+            formData.append('service-id', serviceId);
+
+            const response = await fetch('api/manage_service.php', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                element.disabled = false;
+                element.classList.remove('active', 'delete');
+                const icon = element.querySelector('.delete-icon');
+                if (isDeleted) {
+                    element.classList.remove('deleted');
+                    element.onclick = () => selectService(element);
+                    element.style.cursor = 'pointer';
+                    alert('Berjaya memulih perkhidmatan');
+                } else {
+                    element.classList.add('deleted');
+                    element.onclick = () => selectDeletedService(element);
+                    element.style.cursor = '';
+                    alert('Berjaya memadam perkhidmatan');
+                }
+            } else {
+                element.disabled = false;
+                element.style.cursor = 'pointer';
+            }
+            resetAllServiceButtons();
+        } catch (e) {
+            element.disabled = false;
+            element.style.cursor = 'pointer';
+            resetAllServiceButtons();
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.activities-btn')) {
+            resetAllServiceButtons();
+            serviceIdInput.value = '';
+        }
+    });
+
     // Open input box
     function openInlineAdd(btn) {
         document.querySelectorAll('.inline-add-form').forEach(form => {
@@ -206,6 +338,7 @@ $softwareList = $allServices['software'] ?? [];
     if (searchBar) {
         searchBar.addEventListener('input', function () {
             const keyword = this.value.trim().toLowerCase();
+            let hasAnyMatch = false;
 
             // Hardware and Software 
             document.querySelectorAll('.hardware-services, .software-services').forEach(section => {
@@ -240,11 +373,13 @@ $softwareList = $allServices['software'] ?? [];
                 });
 
                 section.style.display = (keyword === '' || hasVisibleCard) ? '' : 'none';
-                if (noticeContainer) {
-                    noticeContainer.style.display = (keyword !== '' && !hasVisibleCard) ? 'flex' : 'none';
+                if (keyword === '' || hasVisibleCard) {
+                    hasAnyMatch = true;
                 }
             });
-
+            if (noticeContainer) {
+                noticeContainer.style.display = (keyword !== '' && !hasAnyMatch) ? 'flex' : 'none';
+            }
         });
     }
 </script>

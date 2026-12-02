@@ -13,7 +13,7 @@ if (
     exit;
 }
 
-$allServices = db_getAllServices($pdo);
+$allServices = db_getAllServices($pdo, 'u');
 // Sub-category status e.g. HW.XXX.BROKEN
 $hardwareList = $allServices['hardware'] ?? [];
 $softwareList = $allServices['software'] ?? [];
@@ -101,6 +101,7 @@ $softwareList = $allServices['software'] ?? [];
     if (searchBar) {
         searchBar.addEventListener('input', function () {
             const keyword = this.value.trim().toLowerCase();
+            let hasAnyMatch = false;
 
             // Hardware and Software 
             document.querySelectorAll('.hardware-services, .software-services').forEach(section => {
@@ -129,6 +130,7 @@ $softwareList = $allServices['software'] ?? [];
                     if (keyword === '' || hasVisibleBtn) {
                         card.style.display = '';
                         hasVisibleCard = true;
+                        hasAnyMatch = true;
                     } else {
                         card.style.display = 'none';
                     }
@@ -136,7 +138,7 @@ $softwareList = $allServices['software'] ?? [];
 
                 section.style.display = (keyword === '' || hasVisibleCard) ? '' : 'none';
                 if (noticeContainer) {
-                    noticeContainer.style.display = (keyword !== '' && !hasVisibleCard) ? 'flex' : 'none';
+                    noticeContainer.style.display = (keyword !== '' && !hasAnyMatch) ? 'flex' : 'none';
                 }
             });
 

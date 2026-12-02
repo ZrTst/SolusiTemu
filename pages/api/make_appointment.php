@@ -9,7 +9,10 @@ if (
     !isset($_POST['status']) ||
     $_POST['status'] !== "making-appointment" ||
     !isset($_SESSION['logged_in']) ||
-    $_SESSION['logged_in'] !== true
+    $_SESSION['logged_in'] !== true ||
+    !isset($_SESSION['role']) ||
+    ($_SESSION['role'] !== 'pelanggan' &&
+        $_SESSION['role'] !== 'admin')
 ) {
     http_response_code(401);
     include($_SERVER['DOCUMENT_ROOT'] . '/SolusiTemu/pages/error/401.html');
@@ -19,6 +22,7 @@ require_once __DIR__ . '/../../private_core/config.php';
 require_once __DIR__ . '/../../private_core/functions.php';
 
 $userId = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
+$prefix = strtoupper(substr($userId, 0, 1));
 
 $redirectWithStatus = function ($status) {
     header("Location: ../dashboard.php?page=janjitemu_pelanggan&status=" . urlencode($status));
@@ -33,6 +37,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $date = isset($_POST['date']) ? trim($_POST['date']) : '';
     $time = isset($_POST['time']) ? trim($_POST['time']) : '';
 
+    if ($prefix === 'A') {
+        $id_prefix = isset($_POST['id_prefix']) ? trim($_POST['id_prefix']) : 'P';
+        $userid_1 = isset($_POST['userid_1']) ? trim($_POST['userid_1']) : '';
+        $userid_2 = isset($_POST['userid_2']) ? trim($_POST['userid_2']) : '';
+        $userid_3 = isset($_POST['userid_3']) ? trim($_POST['userid_3']) : '';
+        $username = isset($_POST['username']) ? trim($_POST['username']) : '';
+        if ($userid_1 === '' || $userid_2 === '' || $userid_3 === '' || $id_prefix !== 'P') {
+            header("Location: ../dashboard.php?page=buat_janjitemu&status=invalid");
+            exit();
+        }
+        $uid = 'P' . $userid_1 . $userid_2 . $userid_3;
+        $user = db_getUserById($pdo, $uid);
+        if (!$user || ($user['Nama_P'] ?? '') !== $username) {
+            header("Location: ../dashboard.php?page=buat_janjitemu&status=invalid");
+            exit();
+        }
+    }
+
     // Define the regular expression for every input
     $idServicePattern = '/^PK\d{3}$/';
     $datePattern = '/^20\d{2}-\d{2}-\d{2}$/';
@@ -44,15 +66,34 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         !preg_match($timePattern, $time) ||
         !in_array($time, $availableTime)
     ) {
-        $redirectWithStatus('invalid');
+        if ($prefix === 'A') {
+            header("Location: ../dashboard.php?page=buat_janjitemu&status=invalid");
+            exit();
+        } else {
+            $redirectWithStatus('invalid');
+        }
     }
     $timeDate = $date . ' ' . $time . ':00';
 
-    $response = db_addAppointment($pdo, $userId, $staffId, $idService, $brandName, $modalName, $timeDate);
+    if ($prefix === 'A') {
+        $response = db_addAppointment($pdo, $uid, $staffId, $idService, $brandName, $modalName, $timeDate);
+    } else {
+        $response = db_addAppointment($pdo, $userId, $staffId, $idService, $brandName, $modalName, $timeDate);
+    }
 
     if ($response === true) {
-        $redirectWithStatus('success');
+        if ($prefix === 'A') {
+            header("Location: ../dashboard.php?page=janjitemu_admin&status=success");
+            exit();
+        } else {
+            $redirectWithStatus('success');
+        }
     }
-    $redirectWithStatus($response);
+    if ($prefix === 'A') {
+        header("Location: ../dashboard.php?page=janjitemu_admin&status=" . $response);
+        exit();
+    } else {
+        $redirectWithStatus($response);
+    }
 }
 ?>

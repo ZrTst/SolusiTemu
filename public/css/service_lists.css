@@ -70,6 +70,8 @@
 }
 
 .activities-btn {
+    position: relative;
+    overflow: hidden;
     color: var(--text-grey);
     background: transparent;
     border: 1px solid var(--border);
@@ -82,14 +84,54 @@
     text-transform: capitalize;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
 }
 
-.activities-btn:hover {
+.activities-btn:not(.deleted):hover {
     border-color: var(--gold-bright);
-    color: var(--text);
+    color: var(--gold-bright);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(212, 175, 55, 0.2);
 }
+
+.activities-btn.active {
+    background: linear-gradient(135deg, rgba(240, 195, 105, 0.15) 0%, rgba(240, 195, 105, 0.03) 100%);
+    box-shadow: 0 4px 14px rgba(240, 195, 105, 0.18);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    font-weight: bold;
+}
+
+.activities-btn.active.delete {
+    background: rgba(220, 38, 38, 0.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-color: #ff4d4f;
+    box-shadow: 0 4px 15px rgba(255, 77, 79, 0.35);
+}
+
+.activities-btn.active.delete .btn-text {
+    filter: blur(2px);
+    opacity: 0.35;
+    transition: all 0.2s ease;
+}
+
+.activities-btn.deleted {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.activities-btn .delete-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    fill: #ff4d4f;
+    pointer-events: none;
+}
+
 
 /* Admin page */
 /* Add new service form */

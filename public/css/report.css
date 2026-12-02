@@ -31,7 +31,7 @@
         padding: 10px;
         cursor: pointer;
         border-bottom: 1px solid var(--border-blue);
-        transition: all 0.2s ease;
+        transition: transform 0.2s ease;
     }
 
     .appointment-list-container button {
@@ -74,10 +74,10 @@
     }
 
     input[type="date"] {
-        background: rgba(0, 0, 0, 0.25);
+        background: linear-gradient(90deg, rgba(240, 195, 105, 0.14) 0%, rgba(240, 195, 105, 0.02) 100%);
         color: var(--text);
         font-size: 16px;
-        border: 2px solid var(--gold-bright);
+        border: 1px solid var(--gold);
         border-radius: 8px;
         padding: 8px 12px;
         outline: none;
@@ -91,11 +91,6 @@
             filter: invert(100%);
             opacity: 0.85;
             transition: transform 0.2s ease, opacity 0.2s ease;
-
-            &:hover {
-                opacity: 1;
-                transform: scale(1.1);
-            }
         }
     }
 
@@ -155,7 +150,7 @@
 .default-notice {
     grid-column: span 1/-1;
     display: flex;
-    font-size: 30px;
+    font-size: 22px;
     justify-content: center;
     align-items: center;
     margin: 30px;

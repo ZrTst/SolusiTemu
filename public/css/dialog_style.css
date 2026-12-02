@@ -1,0 +1,93 @@
+.authModal {
+    background: var(--panel-raised, #1b1b1e);
+    color: var(--text, #e7e9eb);
+    border: 1px solid var(--border-soft, #252525);
+    border-radius: 10px;
+    padding: 24px;
+    width: 420px;
+    max-width: 90vw;
+    font-family: 'Barlow Condensed', sans-serif;
+}
+
+.authModal::backdrop {
+    background: rgba(12, 12, 13, 0.82);
+    backdrop-filter: blur(4px);
+}
+
+.authModal h3 {
+    margin: 0 0 8px 0;
+    font-size: 35px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.authModal .authMsg {
+    margin: 0 0 18px 0;
+    font-size: 20px;
+    color: var(--text-grey);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+}
+
+.authModal .authPswd {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.authModal .authError {
+    color: #ff4d4f;
+    font-size: 18px;
+    margin-top: 6px;
+    min-height: 18px;
+}
+
+.authModal .authActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.authModal button {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.authModal .authClose {
+    background: var(--panel);
+    color: var(--text-dim);
+    border: 1px solid var(--border-soft);
+}
+
+.authModal .authClose:hover {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.authModal .authConfirm {
+    background: var(--gold);
+    color: var(--text-caramel);
+    border: none;
+}
+
+.authModal .authConfirm:hover {
+    background: var(--gold-bright);
+}
+
+.authModal .authConfirm:disabled {
+    background: var(--gold-dim);
+    color: var(--text-dim);
+    cursor: not-allowed;
+}

@@ -25,7 +25,8 @@ $targetPage = $pages[$role] ?? 'janjitemu_pelanggan';
         <div class="logo-image"></div>
         <span class="logo-text">Sistem JanjiTemu Syarikat SolusiTemu</span>
     </div>
-    <h1 style=" font-family: 'Barlow Condensed', sans-serif;letter-spacing: 0.05em;">Selamat datang ke SolusiTemu</h1>
+    <h1 style=" font-family: 'Barlow Condensed', sans-serif;letter-spacing: 0.05em;">Selamat datang ke SolusiTemu
+    </h1>
     <?php if ($role === 'admin'): ?>
         <h3 style="width: 100%;word-break: break-word;">
             Panel kawalan pentadbir untuk mengurus pengguna, perkhidmatan, dan memantau prestasi sistem.

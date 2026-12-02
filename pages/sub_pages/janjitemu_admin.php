@@ -16,6 +16,7 @@ if (
 $allAppointment = db_getAllAppointment($pdo);
 ?>
 <link rel="stylesheet" href="../public/css/appointment.css">
+<link rel="stylesheet" href="../public/css/button_style.php">
 <div class="appointment-container">
     <!-- Header area -->
     <div class="banner-container">
@@ -35,8 +36,16 @@ $allAppointment = db_getAllAppointment($pdo);
             <span>Status</span>
             <span>Tindakan</span>
         </div>
-        <?php foreach ($allAppointment as $appointment): ?>
-            <div class="data-label">
+        <!-- Add new user container -->
+        <a href="dashboard.php?page=buat_janjitemu" class="data-label" style="display: flex;" id="add-technician">
+            <span>Tambah JanjiTemu baharu</span>
+            <svg class="icons" style="width: 16px; height: 16px;">
+                <use href="../public/icons.svg#plus-icon"></use>
+            </svg>
+        </a>
+        <?php foreach ($allAppointment as $appointment):
+            $isCancelled = $appointment['Status'] === 'CANCELLED' ?>
+            <div class="data-label <?= htmlspecialchars($isCancelled ? 'cancelled' : '') ?>">
                 <span>
                     <?php echo htmlspecialChars($appointment['ID_JT']); ?>
                 </span>
@@ -60,16 +69,10 @@ $allAppointment = db_getAllAppointment($pdo);
                     <?php echo htmlspecialChars($appointment['Status']); ?>
                 </span>
                 <span>
-                    <button>Ubah Suai</button>
+                    <button style=<?= $isCancelled ? '"display: none" disabled' : 'display: "flex"' ?>>Ubah
+                        Suai</button>
                 </span>
             </div>
         <?php endforeach; ?>
-        <!-- Add new user container -->
-        <div class="data-label" onclick="addUser(this)" style="display: flex;" id="add-technician">
-            <span>Tambah staff ( juruteknik / admin ) baharu</span>
-            <svg class="icons" style="width: 16px; height: 16px;">
-                <use href="../public/icons.svg#plus-icon"></use>
-            </svg>
-        </div>
     </div>
 </div>

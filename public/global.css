@@ -121,12 +121,9 @@ body.signup-container {
 
 .global-input:focus {
     border-color: var(--gold-bright);
-    box-shadow: 0 0 15px 1px rgba(240, 195, 105, 0.3);
+    background: linear-gradient(135deg, rgba(240, 195, 105, 0.12) 0%, rgba(240, 195, 105, 0.02) 100%);
+    box-shadow: 0 4px 14px rgba(240, 195, 105, 0.18);
     outline: none;
-}
-
-.global-input:hover {
-    box-shadow: 0 0 15px 1px rgba(240, 195, 105, 0.3);
 }
 
 .label {
@@ -279,12 +276,14 @@ button.submit-btn:active {
 
 .search-bar:focus {
     border-color: var(--gold-bright);
-    box-shadow: 0 0 15px 1px rgba(240, 195, 105, 0.3);
+    background: linear-gradient(135deg, rgba(240, 195, 105, 0.12) 0%, rgba(240, 195, 105, 0.02) 100%);
+    box-shadow: 0 4px 14px rgba(240, 195, 105, 0.18);
     outline: none;
 }
 
 .search-bar:hover {
-    box-shadow: 0 0 15px 1px rgba(240, 195, 105, 0.3);
+    background: linear-gradient(135deg, rgba(240, 195, 105, 0.12) 0%, rgba(240, 195, 105, 0.02) 100%);
+    box-shadow: 0 4px 14px rgba(240, 195, 105, 0.18);
 }
 
 .search-container .icons {
@@ -392,6 +391,146 @@ button.submit-btn:active {
     &.inactive {
         background: var(--gold-dim);
     }
+}
+
+.datetime-wrapper {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    width: 100%;
+    align-items: start;
+}
+
+
+.appointment-container .time-container,
+.time-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+    background-color: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    align-content: start;
+}
+
+.appointment-container .time-container>.label,
+.time-container>.label {
+    grid-column: span 2;
+    font-size: 20px;
+    color: var(--text);
+    text-decoration: none;
+    margin-bottom: 4px;
+}
+
+.time.label {
+    background: transparent;
+    padding: 12px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 18px;
+    color: var(--text);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.time.label:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.calendar {
+    grid-column: span 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    background-color: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px;
+    justify-content: center;
+}
+
+.appointment-container .calendar .label,
+.calendar .label {
+    text-decoration: none;
+}
+
+.year-month {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+}
+
+.year-month .label {
+    font-size: 26px;
+}
+
+.year-month .icons {
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+}
+
+.days-label {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 10px;
+}
+
+.days-label .label {
+    color: var(--text-faint);
+    font-size: 18px;
+}
+
+.date-container {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.days {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    color: var(--text);
+    margin: 4px;
+    padding: 8px 0;
+    font-size: 18px;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.days:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.days:hover:not(:disabled),
+.days.active {
+    border-color: var(--gold-bright) !important;
+    color: var(--gold-bright);
+    background: linear-gradient(135deg, rgba(240, 195, 105, 0.15) 0%, rgba(240, 195, 105, 0.03) 100%);
+    box-shadow: 0 4px 14px rgba(240, 195, 105, 0.18);
+}
+
+.time.label:hover:not(:disabled),
+.time.label.active {
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    background: linear-gradient(135deg, rgba(240, 195, 105, 0.15) 0%, rgba(240, 195, 105, 0.03) 100%);
+    box-shadow: 0 4px 14px rgba(240, 195, 105, 0.18);
+}
+
+.days.label.today {
+    border: 2px solid var(--border);
 }
 
 /** For mobile view*/

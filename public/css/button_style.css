@@ -1,0 +1,11 @@
+.cancelled {
+    & span {
+        text-decoration: line-through;
+    }
+}
+
+button.changed {
+    cursor: not-allowed;
+    opacity: 0.3;
+    text-decoration: 2px solid line-through;
+}

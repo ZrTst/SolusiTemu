@@ -2,7 +2,20 @@
 require_once __DIR__ . '/../private_core/config.php';
 require_once __DIR__ . '/../private_core/functions.php';
 
-db_destroySession();
-header('Location: index.php');
-exit;
-?>
+db_destroySession(); ?>
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Logging out...</title>
+</head>
+
+<body>
+    <script>
+        sessionStorage.clear();
+        window.location.replace('index.php');
+    </script>
+</body>
+
+</html>

@@ -74,7 +74,7 @@ function db_getUserByName($pdo, $name)
 // Function to verify password
 function db_verifyPassword($user, $password)
 {
-    $dummy_hash = '$2y$10$abcdefghijklmnopqrstuvwxyzaaaaaaaaaaaaaaaaaaaaa'; //Random hashed string
+    $dummy_hash = '$2y$10$abcdefghijklmnopqrstuvwxyzaaaaaaaaaaaaaaaaaaaaaaaaaaa'; //Random hashed string
     $stored_password = $user['Pswd_P'] ?? $user['Pswd_S'] ?? $dummy_hash;
     $is_match = password_verify($password, $stored_password);
     if (empty($user) || (!isset($user['Pswd_P']) && !isset($user['Pswd_S']))) {
@@ -245,11 +245,15 @@ function db_updateData($pdo, $userId, $dataType, $dataChange)
     }
 }
 
-function db_getAllServices($pdo)
+function db_getAllServices($pdo, $role)
 {
     try {
-        // Get all services in database
-        $sql = "SELECT * FROM `perkhidmatan` ORDER BY `ID_PK` ASC";
+        if ($role === 'u') {
+            // Get all services in database
+            $sql = "SELECT * FROM `perkhidmatan` WHERE `Nama_PK` NOT LIKE '%[X]%' ORDER BY `ID_PK` ASC";
+        } elseif ($role === 'a') {
+            $sql = "SELECT * FROM `perkhidmatan` ORDER BY `ID_PK` ASC";
+        }
         $stmt = $pdo->query($sql);
         $rows = $stmt->fetchAll();
 
@@ -385,12 +389,17 @@ function db_getHistoryAppointment($pdo, $userId)
     }
     $trimUserId = trim($userId);
     try {
-        $sql = 'SELECT jt.*, s.Nama_S, pk.Nama_PK 
+        $sql = "SELECT jt.*, s.Nama_S, pk.Nama_PK 
             FROM janjitemu jt
             INNER JOIN staf s ON jt.ID_S = s.ID_S 
             INNER JOIN perkhidmatan pk ON jt.ID_PK = pk.ID_PK
             WHERE ID_P = ?
-            ORDER BY Tarikh_Masa ASC';
+            ORDER BY 
+                CASE
+                    WHEN `Status` LIKE 'CANCELLED%' THEN 1
+                    ELSE 0
+                    END,
+                    `ID_JT` DESC";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$trimUserId]);
         $history = $stmt->fetchAll();
@@ -408,12 +417,17 @@ function db_getHistoryAppointment($pdo, $userId)
 function db_getAllAppointment($pdo)
 {
     try {
-        $sql = 'SELECT jt.*, s.Nama_S, pk.Nama_PK , p.Nama_P
+        $sql = "SELECT jt.*, s.Nama_S, pk.Nama_PK , p.Nama_P
             FROM janjitemu jt
             INNER JOIN pelanggan p ON jt.ID_P = p.ID_P
             INNER JOIN staf s ON jt.ID_S = s.ID_S 
             INNER JOIN perkhidmatan pk ON jt.ID_PK = pk.ID_PK
-            ORDER BY Tarikh_Masa ASC';
+            ORDER BY 
+                CASE 
+                    WHEN `Status` LIKE 'CANCELLED' THEN 1
+                    ELSE 0
+                    END,
+                    `ID_JT` DESC";
         $stmt = $pdo->prepare($sql);
         $stmt->execute();
         $rows = $stmt->fetchAll();
@@ -435,12 +449,17 @@ function db_getSelfAppointment($pdo, $userId)
     }
     $trimUserId = trim($userId);
     try {
-        $sql = 'SELECT jt.*, p.Nama_P, pk.Nama_PK 
+        $sql = "SELECT jt.*, p.Nama_P, pk.Nama_PK 
             FROM janjitemu jt
             INNER JOIN pelanggan p ON jt.ID_P = p.ID_P
             INNER JOIN perkhidmatan pk ON jt.ID_PK = pk.ID_PK
             WHERE ID_S = ?
-            ORDER BY Tarikh_Masa ASC';
+            ORDER BY 
+                CASE 
+                WHEN `Status` LIKE 'CANCELLED%' THEN 1
+                ELSE 0
+                END,
+                `ID_JT` DESC";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([$trimUserId]);
         $history = $stmt->fetchAll();
@@ -640,4 +659,88 @@ function db_changeUserStatus($pdo, $userId, $action)
     }
 }
 
+// Function to update appointment status
+function db_changeAppointmentStatus($pdo, $tableRowId, $status)
+{
+    $appId = trim($tableRowId) ?? '';
+    $status = trim($status) ?? '';
+
+    if ($appId !== '' && $status !== '') {
+        try {
+            $toChangeStatus = $status === 'SCHEDULED.WAITING' ? 'SCHEDULED.READY' : $status;
+            $sql = 'UPDATE `janjitemu` SET `Status` = ? WHERE `janjitemu`.`ID_JT` = ?';
+            $stmt = $pdo->prepare($sql);
+            $success = $stmt->execute([$toChangeStatus, $appId]);
+            return $success;
+        } catch (PDOException $e) {
+            error_log("Fail insert data into database at db_changeAppointmentStatus " . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+// Function to manage service
+function db_manageService($pdo, $serviceId, $action)
+{
+    if ($serviceId === '' || $action === '') {
+        return false;
+    }
+    try {
+        if ($action === 'delete') {
+            $sql = "UPDATE `perkhidmatan` SET `Nama_PK` = CONCAT(
+                    SUBSTRING_INDEX(`Nama_PK`, '.', 2), 
+                    '.[X]',                            
+                    SUBSTRING_INDEX(`Nama_PK`, '.', -1) 
+                )
+                WHERE `ID_PK` = ? AND `Nama_PK` NOT LIKE '%[X]%'";
+        } elseif ($action === 'restore') {
+            $sql = "UPDATE `perkhidmatan` SET `Nama_PK` = CONCAT(
+                        SUBSTRING_INDEX(`Nama_PK`, '.', 2),
+                        '.',
+                        SUBSTRING(SUBSTRING_INDEX(`Nama_PK`, '.', -1), 4)
+                    )
+                    WHERE `ID_PK` = ? AND `Nama_PK` LIKE '%[X]%' ";
+        }
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$serviceId]);
+        return $stmt->rowCount() > 0;
+    } catch (PDOException $e) {
+        error_log("Fail manage data in db_manageService: " . $e->getMessage());
+        return false;
+    }
+}
+
+// Function to get Admins
+function db_getAdmin($pdo)
+{
+    try {
+        $sql = "SELECT `No_Tel_S`, `Peranan`, `Gbr_S` FROM `staf` WHERE `Peranan` = 'admin' AND `No_Tel_S` NOT LIKE '[X]%' AND `No_Tel_S` NOT LIKE ''";
+        $stmt = $pdo->query($sql);
+        $admin = $stmt->fetchAll();
+
+        return $admin;
+    } catch (PDOException $e) {
+        error_log("Fail soft-delete data in db_getAdmin: " . $e->getMessage());
+        return [];
+    }
+}
+
+// Function to cancel appointment
+function db_cancelAp($pdo, $apId)
+{
+    try {
+        $sql = "UPDATE `janjitemu` SET `Status` = 'CANCELLED' WHERE `ID_JT` = ? AND `Status` NOT LIKE 'CANCELLED%'";
+        $stmt = $pdo->prepare($sql);
+        $result = $stmt->execute([$apId]);
+
+        if ($result && $stmt->rowCount() > 0) {
+            return true;
+        }
+
+        return false;
+    } catch (PDOException $e) {
+        error_log("Fail to change status in db_cancelAp: " . $e->getMessage());
+        return false;
+    }
+}
 ?>

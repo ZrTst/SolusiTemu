@@ -244,4 +244,21 @@
     <path d="M21 22v-2h-2" />
   </symbol>
 
+  <!-- Appointment icon -->
+  <symbol id="appointment-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.5 21h-7.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5" />
+    <path d="M16 3v4" />
+    <path d="M8 3v4" />
+    <path d="M4 11h16" />
+    <path d="M19 16l-2 3h4l-2 3" />
+  </symbol>
+
+  <!-- Restore icon -->
+  <symbol id="restore-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.06 13a9 9 0 1 0 .49 -4.087" />
+    <path d="M3 4.001v5h5" />
+    <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  </symbol>
 </svg>

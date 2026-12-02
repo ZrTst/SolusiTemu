@@ -60,6 +60,7 @@ $currentRole = $roleMenus[$role] ?? $roleMenus['pelanggan'];
     <link rel="stylesheet" href="../public/css/dashboard.css">
     <link rel="stylesheet" href="../public/css/home.css">
     <link rel="stylesheet" href="../public/css/profile.css">
+    <link rel="stylesheet" href="../public/css/dialog_style.css">
 </head>
 
 <body>
@@ -97,7 +98,7 @@ $currentRole = $roleMenus[$role] ?? $roleMenus['pelanggan'];
     </nav>
     <main class="main-content">
         <?php
-        if (($page === 'pilih_juruteknik' || $page === 'sejarah_janjitemu') && $role === 'pelanggan') {
+        if ((($page === 'pilih_juruteknik' || $page === 'sejarah_janjitemu') && $role === 'pelanggan') || ($page === 'buat_janjitemu' && $role === 'admin')) {
             require_once __DIR__ . "/sub_pages/{$page}.php";
         } elseif (array_key_exists($page, $currentRole['pages'])) {
             $fileToInclude = $currentRole['pages'][$page]['file'];
@@ -107,6 +108,94 @@ $currentRole = $roleMenus[$role] ?? $roleMenus['pelanggan'];
         }
         ?>
     </main>
-    <script>
-    </script>
+    <dialog id="authModal" class="authModal">
+        <div class="authHeader">
+            <h3>Pengesahan Keselamatan</h3>
+        </div>
+        <p id="authMsg" class="authMsg"></p>
+        <p class="authMsg">Sila masukkan kata laluan untuk pengesahan.</p>
+        <input class="global-input" id="authPswd" name="pswd" value="" type="password"
+            placeholder="Masukkan kata laluan..." autocomplete="new-password" required>
+        <div class="authError" id="authError"></div>
+        <div class="authActions">
+            <button type="button" id="authClose" class="authClose">Batal</button>
+            <button type="button" id="authConfirm" class="authConfirm">Sahkan</button>
+        </div>
+    </dialog>
 </body>
+<!-- JavaScript -->
+<script>
+    // Global function
+    window.authentication = function (msg) {
+        const authModal = document.getElementById('authModal');
+        const authMsg = document.getElementById('authMsg');
+        const authPswd = document.getElementById('authPswd');
+        const authError = document.getElementById('authError');
+        const authClose = document.getElementById('authClose');
+        const authConfirm = document.getElementById('authConfirm');
+
+
+        if (authModal.open) return Promise.resolve(false);
+
+        authModal.showModal();
+        authMsg.textContent = msg || 'Anda perlu memahami tindakan ini tidak dapat dibuat asal. Sila fikir dua kali.';
+        authPswd.value = '';
+        authError.textContent = '';
+        authPswd.focus();
+
+        return new Promise((resolve) => {
+            const clean = () => {
+                authClose.onclick = null;
+                authModal.oncancel = null;
+                authConfirm.onclick = null;
+            };
+
+            const cancel = () => {
+                clean();
+                authModal.close();
+                resolve(false);
+            };
+
+            authClose.onclick = cancel;
+            authModal.oncancel = cancel;
+            authConfirm.onclick = submitPswd;
+
+            async function submitPswd() {
+                const pswd = authPswd.value;
+                if (!pswd) return;
+
+                authConfirm.disabled = true;
+                authConfirm.textContent = 'Menyemak...';
+                authError.textContent = '';
+                try {
+                    const data = new FormData();
+                    data.append('pswd', pswd);
+                    data.append('status', 'verifying');
+
+                    const response = await fetch('api/auth.php', {
+                        method: "POST",
+                        body: data
+                    });
+
+                    const result = await response.json();
+
+                    if (result.ok) {
+                        clean();
+                        authModal.close();
+                        resolve(true);
+                    } else {
+                        authError.textContent = `Kata laluan salah.`;
+                    }
+                } catch (e) {
+                    console.error('Auth error:', e);
+                    authError.textContent = 'Ralat sistem, sila cuba lagi.';
+                } finally {
+                    authConfirm.disabled = false;
+                    authConfirm.textContent = 'Sahkan';
+                }
+            };
+        });
+    };
+</script>
+
+</html>

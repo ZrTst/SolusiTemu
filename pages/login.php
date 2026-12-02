@@ -200,7 +200,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     <use href="../public/icons.svg#icon-eye-close"></use>
                 </svg>
             </div>
-            <a href="forgotpasswd.php" class="a1">Lupa kata laluan?</a>
+            <a href="customer_service.php" class="a1">Lupa kata laluan?</a>
             <button class="submit-btn" type="submit">Log Masuk</button>
             <button class="guest-btn" type="button" onclick="location.href='guest.php'">Tetamu →</button>
             <h4 style=" text-align: center;">Tiada akaun?

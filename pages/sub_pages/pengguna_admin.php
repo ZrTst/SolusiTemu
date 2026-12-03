@@ -14,7 +14,7 @@ if (
 }
 
 $adminId = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
-$user_list = db_getAllUser($pdo);
+$user_list = $userModel->getAll();
 $customer_list = $user_list['customer'] ?? [];
 $staff_list = $user_list['staff'] ?? [];
 

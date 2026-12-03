@@ -6,9 +6,7 @@ if (($_SESSION['logged_in'] ?? false) == true) {
     header("Location: dashboard.php");
     exit;
 }
-require_once __DIR__ . '/../private_core/config.php';
-require_once __DIR__ . '/../private_core/functions.php';
-
+require_once __DIR__ . '/../private_core/init.php';
 
 $error = '';
 $login_method = 'id';
@@ -43,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $error = "Sila lengkapkan ID Pengguna dan Kata Laluan.";
             } else {
                 $user_id = strtoupper($id_prefix . $userid_1 . $userid_2 . $userid_3);
-                $user = db_getUserById($pdo, $user_id);
+                $user = $userModel->getById($user_id);
             }
         } else {
             // ======= Method Login : Username =======
@@ -52,12 +50,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($username_input === '' || $password === '') {
                 $error = "Sila lengkapkan Nama Pengguna dan Kata Laluan.";
             } else {
-                $user = db_getUserByName($pdo, $username_input);
+                $user = $userModel->getByName($username_input);
             }
         }
 
         if (empty($error)) {
-            if ($user && db_verifyPassword($user, $password)) {
+            if ($user && $authService->verifyPassword($user, $password)) {
                 //Get the user ID
                 $user_id = $user['ID_P'] ?? $user['ID_S'] ?? '';
                 $prefix = strtoupper($user_id[0]);

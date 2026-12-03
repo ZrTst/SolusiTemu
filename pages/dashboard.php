@@ -9,8 +9,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     include($_SERVER['DOCUMENT_ROOT'] . '/SolusiTemu/pages/error/401.html');
     exit;
 }
-require_once __DIR__ . '/../private_core/config.php';
-require_once __DIR__ . '/../private_core/functions.php';
+require_once __DIR__ . '/../private_core/init.php';
 
 $role = $_SESSION['role'] ?? 'pelanggan';
 $page = $_GET['page'] ?? 'home';

@@ -80,7 +80,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && $status === 'searching-log'
     $logs = getErrorLog('C:\xampp\apache\logs\error.log', 50);
     $showLogs = true;
 } else {
-    $allAppointment = db_getAllAppointment($pdo);
+    $allAppointment = $appointmentModel->getByAdmin();
     $showLogs = false;
 }
 

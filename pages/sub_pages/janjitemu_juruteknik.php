@@ -14,7 +14,7 @@ if (
 }
 
 $userId = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
-$SelfAppointment = db_getSelfAppointment($pdo, $userId);
+$SelfAppointment = $appointmentModel->getByTechnician($userId);
 ?>
 <link rel="stylesheet" href="../public/css/appointment.css">
 <link rel="stylesheet" href="../public/css/button_style.css">

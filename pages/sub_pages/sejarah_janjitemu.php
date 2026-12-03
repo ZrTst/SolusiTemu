@@ -13,7 +13,7 @@ if (
 }
 
 $userId = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
-$history_appointment = db_getHistoryAppointment($pdo, $userId);
+$history_appointment = $appointmentModel->getByCustomer($userId);
 ?>
 <link rel="stylesheet" href="../public/css/appointment.css">
 <link rel="stylesheet" href="../public/css/button_style.css">

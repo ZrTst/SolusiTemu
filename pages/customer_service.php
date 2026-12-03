@@ -11,7 +11,7 @@ if (($_SESSION['logged_in'] ?? false) === true) {
 require_once __DIR__ . '/../private_core/config.php';
 require_once __DIR__ . '/../private_core/functions.php';
 
-$admins = db_getAdmin($pdo);
+$admins = $userModel->getAdmin();
 ?>
 <!DOCTYPE html>
 <html lang="en">

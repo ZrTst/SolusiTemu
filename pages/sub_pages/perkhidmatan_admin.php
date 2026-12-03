@@ -13,7 +13,7 @@ if (
     exit;
 }
 
-$allServices = db_getAllServices($pdo, 'a');
+$allServices = $serviceModel->get('a');
 // Sub-category status e.g. HW.XXX.BROKEN
 $hardwareList = $allServices['hardware'] ?? [];
 $softwareList = $allServices['software'] ?? [];

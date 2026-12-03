@@ -13,11 +13,11 @@ if (
     exit;
 }
 
-$allServices = db_getAllServices($pdo, 'a');
+$allServices = $serviceModel->get('a');
 $hardwareList = $allServices['hardware'] ?? [];
 $softwareList = $allServices['software'] ?? [];
 
-$availableTechnicians = db_getAvailableTechnicians($pdo, '1970-09-20 15:30:00');
+$availableTechnicians = $userModel->getAvailableTechnicians('1970-09-20 15:30:00');
 if (!$availableTechnicians || !is_array($availableTechnicians)) {
     $availableTechnicians = [];
 }

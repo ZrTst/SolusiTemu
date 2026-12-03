@@ -20,7 +20,7 @@ $time = $tempData['time'];
 $date = $tempData['date'];
 // Combine date and time
 $combinedDateTime = $date . ' ' . $time;
-$availableTechnicians = db_getAvailableTechnicians($pdo, $combinedDateTime);
+$availableTechnicians = $userModel->getAvailableTechnicians($combinedDateTime);
 if (!$availableTechnicians || !is_array($availableTechnicians)) {
     $availableTechnicians = [];
 }

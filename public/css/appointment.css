@@ -420,16 +420,18 @@ button.choose.label:active {
     padding: 10px;
     cursor: pointer;
     margin-bottom: 10px;
-    transition: transform 0.2s ease;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+    border-radius: 10px;
 
     &:nth-of-type(even) {
         background-color: var(--panel-raised);
-        border-radius: 10px;
-        border-bottom: none;
+        border-bottom-color: transparent;
     }
 
     &:not(:first-of-type):hover {
         background: linear-gradient(90deg, rgba(240, 195, 105, 0.14) 0%, rgba(240, 195, 105, 0.02) 100%);
+        border-color: rgba(240, 195, 105, 0.4);
         transform: translateX(3px);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         border-radius: 8px;

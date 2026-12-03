@@ -19,16 +19,15 @@ if (
     exit();
 }
 
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     header('Content-Type: application/json; charset=utf-8');
     $tableRowId = trim($_POST['table-row'] ?? '');
     $status = trim($_POST['app-status'] ?? '');
 
     if ($tableRowId !== '' && $status !== '') {
-        $response = db_changeAppointmentStatus($pdo, $tableRowId, $status);
+        $response = $appointmentModel->changeStatus($tableRowId, $status);
 
         if ($response === true) {
             echo json_encode(['status' => 'success', 'newStatus' => 'SCHEDULED.READY']);

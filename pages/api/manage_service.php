@@ -17,10 +17,10 @@ if (
     echo json_encode(['status' => 'invalid', 'message' => 'Unauthorized']);
     exit();
 }
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     $serviceId = trim($_POST['service-id'] ?? '');
     $action = trim($_POST['status']);
     if ($action === 'deleting-service') {
@@ -29,7 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $action = 'restore';
     }
 
-    $response = db_manageService($pdo, $serviceId, $action);
+    $response = $serviceModel->manage($serviceId, $action);
     if ($response === true) {
         echo json_encode(['status' => 'success']);
     } else

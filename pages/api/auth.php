@@ -16,17 +16,16 @@ if (
     exit();
 }
 
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     header('Content-Type: application/json; charset=utf-8');
 
     $pswd = isset($_POST['pswd']) ? trim($_POST['pswd']) : '';
     $uid = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
 
-    $user = db_getUserById($pdo, $uid);
-    $result = db_verifyPassword($user, $pswd);
+    $user = $userModel->getById($uid);
+    $result = $authService->verifyPassword($user, $pswd);
 
     sleep(1);
     echo json_encode(['ok' => $result]);

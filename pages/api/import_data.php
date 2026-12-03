@@ -19,9 +19,6 @@ if (
 // Increse time limit for this script
 set_time_limit(300);
 
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
-
 // Unified function
 $redirectWithStatus = function ($status) {
     header("Location: ../dashboard.php?page=import_admin&status=" . urlencode($status));
@@ -29,6 +26,7 @@ $redirectWithStatus = function ($status) {
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
     if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
         $redirectWithStatus('upload_error');
     }
@@ -136,7 +134,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             continue;
         }
 
-        $response = db_addUser($pdo, $uname, $upass, $unum, $uinfo, $role);
+        $response = $userModel->add($uname, $upass, $unum, $uinfo, $role);
         if ($response === true) {
             $successRow++;
         } else {

@@ -18,8 +18,6 @@ if (
     include($_SERVER['DOCUMENT_ROOT'] . '/SolusiTemu/pages/error/401.html');
     exit;
 }
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
 
 $userId = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
 $prefix = strtoupper(substr($userId, 0, 1));
@@ -30,6 +28,8 @@ $redirectWithStatus = function ($status) {
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     $idService = isset($_POST['idService']) ? trim($_POST['idService']) : '';
     $brandName = isset($_POST['brandName']) ? trim($_POST['brandName']) : '';
     $modalName = isset($_POST['modalName']) ? trim($_POST['modalName']) : '';
@@ -48,7 +48,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             exit();
         }
         $uid = 'P' . $userid_1 . $userid_2 . $userid_3;
-        $user = db_getUserById($pdo, $uid);
+        $user = $userModel->getById($uid);
         if (!$user || ($user['Nama_P'] ?? '') !== $username) {
             header("Location: ../dashboard.php?page=buat_janjitemu&status=invalid");
             exit();
@@ -76,9 +76,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $timeDate = $date . ' ' . $time . ':00';
 
     if ($prefix === 'A') {
-        $response = db_addAppointment($pdo, $uid, $staffId, $idService, $brandName, $modalName, $timeDate);
+        $response = $appointmentModel->add($uid, $staffId, $idService, $brandName, $modalName, $timeDate);
     } else {
-        $response = db_addAppointment($pdo, $userId, $staffId, $idService, $brandName, $modalName, $timeDate);
+        $response = $appointmentModel->add($userId, $staffId, $idService, $brandName, $modalName, $timeDate);
     }
 
     if ($response === true) {

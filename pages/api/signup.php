@@ -15,15 +15,15 @@ if (
     include($_SERVER['DOCUMENT_ROOT'] . '/SolusiTemu/pages/error/401.html');
     exit;
 }
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     $name = isset($_POST['name-signup']) ? trim($_POST['name-signup']) : '';
     $password = isset($_POST['password-signup']) ? trim($_POST['password-signup']) : '';
 
     if ($name !== '' && $password !== '') {
-        $resultStatus = db_checkName($pdo, $name);
+        $resultStatus = $userModel->checkName($name);
         if ($resultStatus === 'invalid') {
             $_SESSION['status'] = 'InvalidUsername';
         } elseif ($resultStatus === true) {
@@ -31,7 +31,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } elseif ($resultStatus === 'error') {
             $_SESSION['status'] = 'DatabaseError';
         } elseif ($resultStatus === false) {
-            $statusInsert = db_userRegister($pdo, $name, $password);
+            $statusInsert = $userService->register($name, $password);
             if ($statusInsert === true) {
                 $_SESSION['status'] = 'RegisterSuccess';
             } elseif ($statusInsert === 'weakpass') {

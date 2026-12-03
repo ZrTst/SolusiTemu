@@ -26,6 +26,8 @@ $redirectWithStatus = function ($status) {
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     $mainCat = isset($_POST['main-cat']) ? trim($_POST['main-cat']) : '';
     $subCat = isset($_POST['sub-cat']) ? trim($_POST['sub-cat']) : '';
     $dataChanged = isset($_POST['data-change']) ? trim($_POST['data-change']) : '';
@@ -52,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $redirectWithStatus('invalid');
         }
         $finalService = $mainCat . '.' . $subCat . '.' . $dataChanged;
-        $response = db_updateService($pdo, $finalService);
+        $response = $serviceModel->add($finalService);
         if ($response === true) {
             $redirectWithStatus('success');
         } else {

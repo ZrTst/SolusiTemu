@@ -15,10 +15,9 @@ if (
     exit();
 }
 
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
-
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     $apId = isset($_POST['apId']) ? trim($_POST['apId']) : false;
 
     if (!preg_match('/^JT\d{3}$/i', $apId)) {
@@ -26,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit;
     }
 
-    $response = db_cancelAp($pdo, $apId);
+    $response = $appointmentModel->cancel($apId);
 
     if ($response) {
         echo json_encode(['ok' => true]);

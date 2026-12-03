@@ -16,8 +16,6 @@ if (
     include($_SERVER['DOCUMENT_ROOT'] . '/SolusiTemu/pages/error/401.html');
     exit;
 }
-require_once __DIR__ . '/../../private_core/config.php';
-require_once __DIR__ . '/../../private_core/functions.php';
 
 // Unified function
 $redirectWithStatus = function ($status) {
@@ -31,6 +29,8 @@ $redirectWithStatusAdmin = function ($status) {
 };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/../../private_core/init.php';
+
     $status = isset($_POST['status']) ? trim($_POST['status']) : '';
     $data_type = isset($_POST['data_type']) ? strtolower(trim($_POST['data_type'])) : '';
     $userId = isset($_SESSION['user_id']) ? trim($_SESSION['user_id']) : '';
@@ -57,7 +57,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (empty($userIdEdit)) {
                     $redirectWithStatusAdmin('invalid');
                 }
-                $response = db_changeUserStatus($pdo, $userIdEdit, $action);
+                $response = $userModel->changeStatus($userIdEdit, $action);
                 if ($response === true) {
                     $redirectWithStatusAdmin('success');
                 } else {
@@ -165,14 +165,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             imagedestroy($img);
 
             if ($prefix === 'A') {
-                $response = db_updateData($pdo, $userIdEdit, 'Gbr_S', $newFileName);
+                $response = $userModel->update($userIdEdit, 'Gbr_S', $newFileName);
             } else {
-                $response = db_updateData($pdo, $userId, 'Gbr_S', $newFileName);
+                $response = $userModel->update($userId, 'Gbr_S', $newFileName);
             }
 
             if ($response === true) {
                 if ($prefix !== 'A' || $userId === $userIdEdit) {
-                    $user = db_getUserById($pdo, $userId);
+                    $user = $userModel->getById($userId);
                     unset($user['Pswd_S']);
                     unset($user['Pswd_P']);
                     $_SESSION['user_data'] = $user;
@@ -232,7 +232,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         //Check validation of name used (if)
         if ($data_type === 'name') {
-            if (db_checkName($pdo, $dataChange) === true) {
+            if ($userModel->checkName($dataChange) === true) {
                 if ($prefix === 'A') {
                     $redirectWithStatusAdmin('name_used');
                 }
@@ -240,21 +240,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
         }
 
-        $db_column = '';
+        $column = '';
 
         if ($role === 'juruteknik' || ($prefix === 'A' && ($prefixEdit === 'J' || $prefixEdit === 'A'))) {
             switch ($data_type) {
                 case 'name':
-                    $db_column = 'Nama_S';
+                    $column = 'Nama_S';
                     break;
                 case 'password':
-                    $db_column = 'Pswd_S';
+                    $column = 'Pswd_S';
                     break;
                 case 'number':
-                    $db_column = 'No_Tel_S';
+                    $column = 'No_Tel_S';
                     break;
                 case 'pfp':
-                    $db_column = 'Gbr_S';
+                    $column = 'Gbr_S';
                     break;
                 case 'address':
                     if ($prefix === 'A') {
@@ -265,21 +265,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } else {
             switch ($data_type) {
                 case 'name':
-                    $db_column = 'Nama_P';
+                    $column = 'Nama_P';
                     break;
                 case 'password':
-                    $db_column = 'Pswd_P';
+                    $column = 'Pswd_P';
                     break;
                 case 'number':
-                    $db_column = 'No_Tel_P';
+                    $column = 'No_Tel_P';
                     break;
                 case 'address':
-                    $db_column = 'Alamat';
+                    $column = 'Alamat';
                     break;
             }
         }
 
-        if (empty($db_column)) {
+        if (empty($column)) {
             if ($prefix === 'A') {
                 $redirectWithStatusAdmin('invalid');
             }
@@ -287,15 +287,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
 
         if ($prefix === 'A') {
-            $response = db_updateData($pdo, $userIdEdit, $db_column, $dataChange);
+            $response = $userModel->update($userIdEdit, $column, $dataChange);
         } else {
-            $response = db_updateData($pdo, $userId, $db_column, $dataChange);
+            $response = $userModel->update($userId, $column, $dataChange);
         }
 
         if ($response === true) {
             if ($prefix !== 'A' || $userIdEdit === $userId) {
-                $user = db_getUserById($pdo, $userId);
-                if ($db_column === 'Nama_P' || $db_column === 'Nama_S') {
+                $user = $userModel->getById($userId);
+                if ($column === 'Nama_P' || $column === 'Nama_S') {
                     $_SESSION['name'] = $user['Nama_P'] ?? $user['Nama_S'] ?? '';
                 }
                 unset($user['Pswd_S']);
@@ -328,7 +328,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $redirectWithStatusAdmin('invalid');
         }
 
-        if (db_checkName($pdo, $uName) === true) {
+        if ($userModel->checkName($uName) === true) {
             $redirectWithStatusAdmin('name_used');
         }
 
@@ -338,7 +338,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         $uNum = preg_replace('/[-\s]+/', '', $uNum);
 
-        $response = db_addUser($pdo, $uName, $uPass, $uNum, $info, $uType);
+        $response = $userModel->add($uName, $uPass, $uNum, $info, $uType);
 
         if ($response === true) {
             $redirectWithStatusAdmin('success');

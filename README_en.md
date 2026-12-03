@@ -21,17 +21,18 @@ All business pages are called dynamically using `include` inside `dashboard.php`
 .
 ├── README.md
 ├── README_en.md
-├── .htaccess          
-└── pages/   
-    ├── errors/         # Error response pages (400, 401, 403, 404)
-    ├── sub_pages/      # Business UI fragment files
-    └── api/            # Backend data processing scripts
+├── .htaccess
+├── pages/
+│   ├── errors/         # Error response pages (400, 401, 403, 404)
+│   ├── sub_pages/      # Business UI fragment files
+│   └── api/            # Backend data processing scripts
 ├── private_core/       # Database configuration & global security functions
+│   └── classes/        # Encapsulated class files
 ├── public/             # Static asset files
-    └── css/            # Page-specific styles
-    └── data/           # Device brand and model data
-├── images/             # System image files
-    └── uploads/        # Uploaded user profile picture 
+│   ├── css/            # Page-specific styles
+│   └── data/           # Device brand and model data
+└── images/             # System image files
+    └── uploads/        # Uploaded user profile picture
 ```
 
 ---
@@ -50,7 +51,7 @@ Every time a user submits form data, the data flow is processed through 3 phases
 
 ### 🔓 Phase 1: Login & Session 
 - [x] Interface design for `login.php` (Using ID / Using Name).
-- [x] Secure password verification (`db_verifyPassword` inside the `/private_core/functions.php` file).
+- [x] Secure password verification (`verifyPassword` method inside the `/private_core/classes/AuthService.php` file, AuthService classes).
 - [x] Automatic Session management based on ID prefixes (P/A/J).
 
 ### 📐 Phase 2: Dashboard Layout & Router 

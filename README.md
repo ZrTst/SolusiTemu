@@ -21,16 +21,17 @@ Semua halaman perniagaan dipanggil secara dinamik menggunakan `include` di dalam
 .
 ├── README.md
 ├── README_en.md
-├── .htaccess          
-└── pages/   
-    ├── errors/         # Halaman ralat respons (400, 401, 403, 404)
-    ├── sub_pages/      # Fail serpihan UI perniagaan
-    └── api/            # Skrip pemprosesan data backend
+├── .htaccess
+├── pages/
+│   ├── errors/         # Halaman ralat respons (400, 401, 403, 404)
+│   ├── sub_pages/      # Fail serpihan UI perniagaan
+│   └── api/            # Skrip pemprosesan data backend
 ├── private_core/       # Konfigurasi pangkalan data & fungsi keselamatan global
+│   └── classes/        # Fail kelas yang dienkapsulasi
 ├── public/             # Fail aset statik
-    └── css/            # Gaya khusus halaman
-    └── data/           # Data jenama dan model peranti
-├── images/             # Fail imej sistem
+│   ├── css/            # Gaya khusus halaman
+│   └── data/           # Data jenama dan model peranti
+└── images/             # Fail imej sistem
     └── uploads/        # Gambar profil pengguna yang dimuat naik
 ```
 
